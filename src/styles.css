@@ -1,0 +1,82 @@
+@import "tailwindcss";
+
+@theme {
+	--color-cream: #fff9ef;
+	--color-cream-deep: #f8eedf;
+	--color-beige: #ebdcc6;
+	--color-cocoa: #4a2518;
+	--color-cocoa-soft: #6b4334;
+	--color-blush: #ee8a9a;
+	--color-blush-deep: #d96d80;
+	--color-blush-light: #f8d7dc;
+	--font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+	--font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+	--shadow-soft: 0 10px 30px -12px rgba(74, 37, 24, 0.18);
+	--shadow-lift: 0 18px 40px -16px rgba(74, 37, 24, 0.28);
+}
+
+html,
+body,
+#app {
+	min-height: 100%;
+}
+
+html {
+	color-scheme: light;
+	-webkit-text-size-adjust: 100%;
+}
+
+body {
+	margin: 0;
+	background: var(--color-cream);
+	color: var(--color-cocoa);
+	font-family: var(--font-sans);
+	-webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+	outline: 2px solid var(--color-blush-deep);
+	outline-offset: 2px;
+}
+
+@layer components {
+	.btn-primary {
+		@apply inline-flex items-center justify-center gap-2 rounded-full bg-cocoa px-7 py-3.5 text-sm font-semibold tracking-[0.12em] text-cream uppercase shadow-soft transition hover:-translate-y-0.5 hover:bg-cocoa-soft hover:shadow-lift disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0;
+	}
+	.btn-blush {
+		@apply inline-flex items-center justify-center gap-2 rounded-full bg-blush px-7 py-3.5 text-sm font-semibold tracking-[0.12em] text-white uppercase shadow-soft transition hover:-translate-y-0.5 hover:bg-blush-deep hover:shadow-lift disabled:cursor-not-allowed disabled:opacity-50;
+	}
+	.btn-outline {
+		@apply inline-flex items-center justify-center gap-2 rounded-full border border-cocoa/25 bg-white/60 px-6 py-3 text-sm font-semibold tracking-[0.1em] text-cocoa uppercase transition hover:border-cocoa hover:bg-white;
+	}
+	.eyebrow {
+		@apply text-xs font-semibold tracking-[0.22em] text-blush-deep uppercase;
+	}
+	.section-title {
+		@apply font-display text-3xl leading-tight text-cocoa sm:text-4xl;
+	}
+	.field {
+		@apply w-full rounded-2xl border border-beige bg-white px-4 py-3 text-base text-cocoa placeholder:text-cocoa/40 focus:border-blush focus:ring-2 focus:ring-blush-light focus:outline-none;
+	}
+	.prose-cozy p {
+		@apply mb-4 leading-relaxed text-cocoa/80;
+	}
+	.prose-cozy h2 {
+		@apply mt-10 mb-3 font-display text-2xl text-cocoa;
+	}
+	.prose-cozy ul {
+		@apply mb-4 list-disc space-y-1.5 pl-5 text-cocoa/80;
+	}
+	.prose-cozy a {
+		@apply text-blush-deep underline underline-offset-2;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition: none !important;
+		animation: none !important;
+	}
+}
