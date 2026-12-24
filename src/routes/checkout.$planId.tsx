@@ -533,9 +533,15 @@ function Checkout(props: {
 	};
 	const [error, setError] = useState<PageError | null>(null);
 	const [paymentComplete, setPaymentComplete] = useState(false);
-	const [phoneRequired, setPhoneRequired] = useState(false);
-	const [phoneDraft, setPhoneDraft] = useState("");
-	const phone = billingPhone(phoneDraft);
+		const [phoneDraft, setPhoneDraft] = useState("");
+	const phoneDigits = Array.from(phoneDraft).filter(char => char >= "0" && char <= "9").join("");
+const phone = billingPhone(
+    phoneDigits.length === 10
+        ? "+1" + phoneDigits
+        : phoneDigits.length === 11 && phoneDigits.startsWith("1")
+            ? "+" + phoneDigits
+            : "",
+);
 	const [summaryOpen, setSummaryOpen] = useState(false);
 	const [termsAccepted, setTermsAccepted] = useState(false);
 
@@ -695,7 +701,7 @@ function Checkout(props: {
 						email: emailValue.email.trim(),
 						name: addressName(addressValue.address),
 						address: billingAddress,
-						...(phoneRequired && phone ? { phone } : {}),
+						...(phone ? { phone } : {}),
 					},
 				}),
 			);
@@ -861,6 +867,22 @@ function Checkout(props: {
 										onChange={buyer.setEmail}
 										onError={showPanelError}
 									/>
+									<label className="ck-phone">
+										Phone number *
+										<input
+											className="ck-input"
+											type="tel"
+											inputMode="numeric"
+											autoComplete="tel-national"
+											required
+											placeholder="(415) 555-2671"
+											value={phoneDraft}
+											onChange={(event) => setPhoneDraft(event.target.value)}
+										/>
+										<span className="ck-phone-hint">
+											Enter your 10-digit US number. Country code +1 is added automatically.
+										</span>
+									</label>
 								</div>
 
 								<div className="ck-section">
@@ -908,33 +930,12 @@ function Checkout(props: {
 												onReady={() => setReady(true)}
 												onChange={(payload) => {
 													setPaymentComplete(payload.complete);
-													setPhoneRequired(
-														Boolean(payload.requiresBillingPhone),
-													);
+
 												}}
 												onError={showPanelError}
 											/>
 											<div hidden={!ready}>
-												{phoneRequired ? (
-													<label className="ck-phone">
-														Phone number
-														<input
-															className="ck-input"
-															type="tel"
-															inputMode="tel"
-															autoComplete="tel"
-															placeholder="+1 415 555 2671"
-															value={phoneDraft}
-															onChange={(event) =>
-																setPhoneDraft(event.target.value)
-															}
-														/>
-														<span className="ck-phone-hint">
-															This payment method needs your phone number,
-															country code first.
-														</span>
-													</label>
-												) : null}
+
 												<label className="ck-billing-toggle">
 													<input
 														type="checkbox"
@@ -1073,6 +1074,7 @@ function Checkout(props: {
 										className="ck-submit"
 										type="button"
 										disabled={
+											!phone ||
 											!props.charge.stored &&
 											(!ready ||
 												props.elementsFailed ||
@@ -1085,7 +1087,7 @@ function Checkout(props: {
 												taxUnavailable ||
 												!billingComplete ||
 												!paymentComplete ||
-												(phoneRequired && !phone) ||
+
 												termsUnmet ||
 												promoPending ||
 												currencyPending)
