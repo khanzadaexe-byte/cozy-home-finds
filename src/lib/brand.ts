@@ -142,5 +142,5 @@ export const SOCIAL_LINKS: { label: string; href: string }[] = [
 	{ label: "Instagram", href: "https://www.instagram.com/" },
 	{ label: "Facebook", href: "https://www.facebook.com/" },
 	{ label: "TikTok", href: "https://www.tiktok.com/" },
-	{ label: "Pinterest", href: "https://www.pinterest.com/Cozy_home_finds67/_saved/" },
+	{ label: "Pinterest", href: "https://www.pinterest.com/Cozy_home_finds67/_created/" },
 ];
