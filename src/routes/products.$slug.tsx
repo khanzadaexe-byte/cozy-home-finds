@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import { BusyRegion } from "../components/checkout/BusyRegion";
 import { ExpressBuy } from "../components/checkout/ExpressBuy";
 import { ProductGrid } from "../components/product/ProductGrid";
+import { ProductReviews } from "../components/product/ProductReviews";
 import {
 	CheckIcon,
 	MinusIcon,
@@ -653,6 +654,8 @@ function ProductPage() {
 					) : null}
 				</div>
 			</section>
+
+                    <ProductReviews productId={product.id} />
 
 			{related.length > 0 ? (
 				<section className="mx-auto mt-20 max-w-7xl px-4 sm:px-6 lg:px-8">
