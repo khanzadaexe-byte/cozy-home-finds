@@ -70,7 +70,7 @@ export function whopClient(calls: ClientCalls = {}): WhopClient {
 	const known = clients.get(key);
 	if (known) return known;
 	const client = new WhopClient({
-		token: process.env.WHOP_API_KEY ?? "",
+		token: process.env.COZY_WHOP_API_KEY ?? "",
 		baseUrl: `${process.env.WHOP_API_ORIGIN ?? "https://api.whop.com"}/api/v1`,
 		apiVersionDate: API_VERSION_DATE,
 		...calls,
