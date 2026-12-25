@@ -20,7 +20,7 @@ type AdminReview = {
   media?: ReviewMedia[];
 };
 
-export const Route = createFileRoute("/dashboard/$companyId" as never)({
+export const Route = createFileRoute("/dashboard/$companyId")({
   component: AdminDashboard,
 });
 

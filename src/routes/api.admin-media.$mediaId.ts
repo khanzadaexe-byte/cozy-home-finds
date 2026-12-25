@@ -4,7 +4,7 @@ import { isStoreOwner } from "../lib/admin-auth.server";
 const API = "https://cozy-home-reviews-api.khanempire0-7.workers.dev";
 
 export const Route = createFileRoute(
-  "/api/admin-media/$mediaId" as never,
+  "/api/admin-media/$mediaId",
 )({
   server: {
     handlers: {
