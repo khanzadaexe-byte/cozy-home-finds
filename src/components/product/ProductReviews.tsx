@@ -111,11 +111,23 @@ export function ProductReviews({ productId }: { productId: string }) {
         throw new Error(result.error || "Review submission failed.");
       }
 
+      try {
+        const refreshed = await fetch(
+          `${API}/reviews?productId=${encodeURIComponent(productId)}`,
+        );
+        if (refreshed.ok) {
+          const updated = (await refreshed.json()) as ReviewsResponse;
+          setData(updated);
+        }
+      } catch {
+        // Review submission succeeded; keep the success message.
+      }
+
       form.reset();
       setRating(5);
       setMessage("");
       setSuccess(
-        "Thank you! Your review has been submitted and is waiting for approval.",
+        "Thank you! Your review is now published.",
       );
     } catch (failure) {
       setError(
@@ -150,7 +162,7 @@ export function ProductReviews({ productId }: { productId: string }) {
             {"☆".repeat(5 - Math.round(data.averageRating))}
           </p>
           <p className="mt-1 text-sm text-cocoa/65">
-            Based on {data.totalReviews} approved reviews
+            Based on {data.totalReviews} customer reviews
           </p>
         </div>
 
@@ -255,14 +267,14 @@ export function ProductReviews({ productId }: { productId: string }) {
             </button>
 
             <p className="text-xs text-cocoa/60">
-              Reviews are checked by our team before appearing publicly.
+              Your review will appear on the website immediately after submission.
             </p>
           </form>
         </div>
 
         <div className="mt-10">
           <h3 className="font-display text-2xl text-cocoa">
-            Customer Feedback
+            Latest Reviews
           </h3>
 
           {loading ? (
@@ -271,7 +283,7 @@ export function ProductReviews({ productId }: { productId: string }) {
             </p>
           ) : data.reviews.length === 0 ? (
             <p className="mt-4 text-sm text-cocoa/60">
-              No approved reviews yet. Be the first to share your experience!
+              No reviews yet. Be the first to share your experience!
             </p>
           ) : (
             <div className="mt-5 grid gap-4">
