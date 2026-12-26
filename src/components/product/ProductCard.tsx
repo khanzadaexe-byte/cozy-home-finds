@@ -41,7 +41,7 @@ export function ProductCard({
 						src={image}
 						alt={title}
 						loading="lazy"
-						className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+						className="h-full w-full object-contain transition duration-500"
 					/>
 				) : (
 					<div className="flex h-full w-full items-center justify-center bg-gradient-to-br from-blush-light to-beige font-display text-lg text-cocoa/60">

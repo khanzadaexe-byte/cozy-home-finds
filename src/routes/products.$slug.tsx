@@ -271,7 +271,7 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
 		<div className="md:sticky md:top-40">
 			<div className="overflow-hidden rounded-[2rem] bg-blush-light/40 shadow-soft ring-1 ring-beige/60">
 				{current ? (
-					<img src={current} alt={title} className="aspect-square w-full object-cover" />
+					<img src={current} alt={title} className="aspect-square w-full object-contain" />
 				) : (
 					<div className="flex aspect-square w-full items-center justify-center bg-gradient-to-br from-blush-light to-beige font-display text-2xl text-cocoa/60">
 						{BRAND.name}
@@ -291,7 +291,7 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
 									index === active ? "ring-cocoa" : "ring-transparent hover:ring-beige"
 								}`}
 							>
-								<img src={image} alt="" className="aspect-square w-full object-cover" />
+								<img src={image} alt="" className="aspect-square w-full object-contain" />
 							</button>
 						</li>
 					))}
