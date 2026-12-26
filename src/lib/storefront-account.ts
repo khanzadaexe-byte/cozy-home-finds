@@ -249,41 +249,77 @@ export function matchPlan(
 // variants read in the buyer's currency (`shownPricingFor`); a variant missing
 // from them, or a read that failed (null), shows its own price.
 export function productChoices(
-	product: unknown,
-	rawPlans: readonly unknown[],
-	shownPlans: readonly unknown[] | null = null,
+    product: unknown,
+    rawPlans: readonly unknown[],
+    shownPlans: readonly unknown[] | null = null,
 ): {
-	options: VariantOption[];
-	plans: PlanChoice[];
-	opening: PlanChoice | undefined;
+    options: VariantOption[];
+    plans: PlanChoice[];
+    opening: PlanChoice | undefined;
 } {
-	const options = productOptions(product);
-	const shown = new Map(
-		(shownPlans ?? []).flatMap((plan) =>
-			isRecord(plan) && typeof plan.id === "string" ? [[plan.id, plan]] : [],
-		),
-	);
-	const plans = rawPlans
-		.map(toPlanChoice)
-		.filter(
-			(plan): plan is PlanChoice =>
-				plan !== null && (options.length === 0 || plan.attributes !== null),
-		)
-		.map((plan) => {
-			const shownPlan = shown.get(plan.id);
-			const shownPrice = planPrice(shownPlan);
-			return shownPrice
-				? {
-						...plan,
-						shownPrice,
-						shownStruck: planStruck(shownPlan),
-						shownRenewal: renewalOf(shownPlan),
-					}
-				: plan;
-		});
-	return { options, plans, opening: cheapestChoice(plans) };
-}
+    const originalOptions = productOptions(product);
+    const converted = rawPlans
+        .map(toPlanChoice)
+        .filter((plan): plan is PlanChoice => plan !== null);
 
+    const usePlanTitles = originalOptions.length === 0 && converted.length > 1;
+    const planOptionName = "__whop_plan";
+    const usedValues = new Set<string>();
+
+    const fallbackValues = usePlanTitles
+        ? converted.map((plan, index) => {
+              const base = plan.title?.trim() || `Option ${index + 1}`;
+              let value = base;
+              if (usedValues.has(value)) value = `${base} (${index + 1})`;
+              usedValues.add(value);
+              return value;
+          })
+        : [];
+
+    const options: VariantOption[] = usePlanTitles
+        ? [{
+              name: planOptionName,
+              label: "Choose option",
+              values: fallbackValues,
+          }]
+        : originalOptions;
+
+    const shown = new Map(
+        (shownPlans ?? []).flatMap((plan) =>
+            isRecord(plan) && typeof plan.id === "string"
+                ? [[plan.id, plan]]
+                : [],
+        ),
+    );
+
+    const plans = converted
+        .filter((plan) =>
+            options.length === 0 || usePlanTitles || plan.attributes !== null,
+        )
+        .map((plan) => {
+            const index = converted.indexOf(plan);
+            const normalized = usePlanTitles
+                ? {
+                      ...plan,
+                      attributes: { [planOptionName]: fallbackValues[index] },
+                  }
+                : plan;
+
+            const shownPlan = shown.get(plan.id);
+            const shownPrice = planPrice(shownPlan);
+
+            return shownPrice
+                ? {
+                      ...normalized,
+                      shownPrice,
+                      shownStruck: planStruck(shownPlan),
+                      shownRenewal: renewalOf(shownPlan),
+                  }
+                : normalized;
+        });
+
+    return { options, plans, opening: cheapestChoice(plans) };
+}
 export function tilePrice(
 	product: unknown,
 	rawPlans: readonly unknown[],
