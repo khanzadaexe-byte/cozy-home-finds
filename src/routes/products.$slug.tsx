@@ -291,7 +291,7 @@ function Gallery({ images, title }: { images: string[]; title: string }) {
 									index === active ? "ring-cocoa" : "ring-transparent hover:ring-beige"
 								}`}
 							>
-								<img src={image} alt="" className="aspect-square w-full object-contain" />
+								<img src={image} alt="" className="aspect-square w-full object-cover" />
 							</button>
 						</li>
 					))}
