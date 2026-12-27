@@ -62,7 +62,7 @@ export function ProductCard({
 						{subtitle}
 					</span>
 				) : null}
-				<h3 className="font-display text-base leading-snug text-cocoa sm:text-lg">
+				<h3 className="line-clamp-2 min-h-[2.8em] font-display text-base leading-snug text-cocoa sm:text-lg">
 					{title}
 				</h3>
 				{priceLabel ? (

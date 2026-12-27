@@ -1,6 +1,9 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { useEffect, useState } from "react";
 import { BRAND, NAV_LINKS } from "../../lib/brand";
+import { isRecord } from "../../lib/checkout/shared";
+import { type CollectionItem, loadSearchStretch } from "../../whop.server";
 import { BagIcon, CloseIcon, MenuIcon, SearchIcon, TruckIcon } from "../ui/Icons";
 import { SiteLink } from "../ui/SiteLink";
 
@@ -9,48 +12,148 @@ type HeaderProps = {
 	cartCount: number;
 };
 
+const searchSuggestions = createServerFn({ method: "GET" })
+        .validator((input: { query: string }): unknown => input)
+        .handler(async ({ data }): Promise<CollectionItem[]> => {
+                const request = isRecord(data) ? data : {};
+                const query = typeof request.query === "string" ? request.query.trim() : "";
+                if (query.length < 2) return [];
+                const result = await loadSearchStretch(query, null);
+                return result.items.slice(0, 5);
+        });
+
 function SearchForm({ onDone, id }: { onDone?: () => void; id: string }) {
-	const navigate = useNavigate();
-	const [query, setQuery] = useState("");
-	return (
-		<form
-			role="search"
-			className="relative w-full"
-			onSubmit={(event) => {
-				event.preventDefault();
-				const q = query.trim();
-				void navigate({ to: "/search", search: q ? { q } : {} });
-				onDone?.();
-			}}
-		>
-			<label htmlFor={id} className="sr-only">
-				Search products
-			</label>
-			<input
-				id={id}
-				type="search"
-				value={query}
-				onChange={(event) => setQuery(event.target.value)}
-				placeholder="Search vases, organizers, lamps…"
-				autoComplete="off"
-				className="h-11 w-full rounded-full border border-beige bg-white pr-12 pl-5 text-sm text-cocoa placeholder:text-cocoa/40 focus:border-blush focus:ring-2 focus:ring-blush-light focus:outline-none"
-			/>
-			<button
-				type="submit"
-				aria-label="Search"
-				className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-cocoa text-cream transition hover:bg-cocoa-soft"
-			>
-				<SearchIcon width={16} height={16} />
-			</button>
-		</form>
-	);
+        const navigate = useNavigate();
+        const [query, setQuery] = useState("");
+        const [suggestions, setSuggestions] = useState<CollectionItem[]>([]);
+        const [loading, setLoading] = useState(false);
+
+        useEffect(() => {
+                const value = query.trim();
+                if (value.length < 2) {
+                        setSuggestions([]);
+                        setLoading(false);
+                        return;
+                }
+
+                let active = true;
+                setLoading(true);
+                const timer = window.setTimeout(() => {
+                        void searchSuggestions({ data: { query: value } })
+                                .then((items) => {
+                                        if (active) setSuggestions(items);
+                                })
+                                .catch(() => {
+                                        if (active) setSuggestions([]);
+                                })
+                                .finally(() => {
+                                        if (active) setLoading(false);
+                                });
+                }, 350);
+
+                return () => {
+                        active = false;
+                        window.clearTimeout(timer);
+                };
+        }, [query]);
+
+        const submitSearch = (event: React.FormEvent<HTMLFormElement>) => {
+                event.preventDefault();
+                const q = query.trim();
+                void navigate({ to: "/search", search: q ? { q } : {} });
+                onDone?.();
+        };
+
+        return (
+                <form role="search" className="relative w-full" onSubmit={submitSearch}>
+                        <label htmlFor={id} className="sr-only">
+                                Search products
+                        </label>
+                        <input
+                                id={id}
+                                type="search"
+                                value={query}
+                                onChange={(event) => setQuery(event.target.value)}
+                                placeholder="Search vases, organizers, lamps…"
+                                autoComplete="off"
+                                aria-autocomplete="list"
+                                className="h-11 w-full rounded-full border border-beige bg-white pr-12 pl-5 text-sm text-cocoa placeholder:text-cocoa/40 focus:border-blush focus:ring-2 focus:ring-blush-light focus:outline-none"
+                        />
+                        <button
+                                type="submit"
+                                aria-label="Search"
+                                className="absolute top-1/2 right-1.5 flex size-8 -translate-y-1/2 items-center justify-center rounded-full bg-cocoa text-cream transition hover:bg-cocoa-soft"
+                        >
+                                <SearchIcon width={16} height={16} />
+                        </button>
+
+                        {query.trim().length >= 2 ? (
+                                <div className="absolute top-full right-0 left-0 z-50 mt-2 overflow-hidden rounded-2xl border border-beige bg-white shadow-lift">
+                                        {loading ? (
+                                                <p className="px-4 py-3 text-sm text-cocoa/60">Searching products…</p>
+                                        ) : suggestions.length > 0 ? (
+                                                <>
+                                                        {suggestions.map((item) => (
+                                                                <button
+                                                                        key={item.id}
+                                                                        type="button"
+                                                                        onClick={() => {
+                                                                                void navigate({
+                                                                                        to: "/products/$slug",
+                                                                                        params: { slug: item.slug },
+                                                                                });
+                                                                                onDone?.();
+                                                                        }}
+                                                                        className="flex w-full items-center gap-3 border-b border-beige/60 px-3 py-2.5 text-left transition hover:bg-blush-light/40"
+                                                                >
+                                                                        {item.image ? (
+                                                                                <img
+                                                                                        src={item.image}
+                                                                                        alt=""
+                                                                                        className="size-12 shrink-0 rounded-xl object-cover"
+                                                                                />
+                                                                        ) : (
+                                                                                <div className="size-12 shrink-0 rounded-xl bg-beige/50" />
+                                                                        )}
+                                                                        <span className="min-w-0 flex-1">
+                                                                                <span className="block line-clamp-2 text-sm font-medium text-cocoa">
+                                                                                        {item.title}
+                                                                                </span>
+                                                                                {item.priceLabel ? (
+                                                                                        <span className="mt-0.5 block text-xs text-cocoa/60">
+                                                                                                {item.priceLabel}
+                                                                                        </span>
+                                                                                ) : null}
+                                                                        </span>
+                                                                </button>
+                                                        ))}
+                                                        <button
+                                                                type="submit"
+                                                                className="w-full px-4 py-3 text-center text-xs font-semibold tracking-wider text-blush-deep uppercase hover:bg-blush-light/40"
+                                                        >
+                                                                View all search results
+                                                        </button>
+                                                </>
+                                        ) : (
+                                                <p className="px-4 py-3 text-sm text-cocoa/60">
+                                                        No matching products found.
+                                                </p>
+                                        )}
+                                </div>
+                        ) : null}
+                </form>
+        );
 }
 
 export function Header({ onCartOpen, cartCount }: HeaderProps) {
 	const [menuOpen, setMenuOpen] = useState(false);
+        const [searchOpen, setSearchOpen] = useState(false);
 	const pathname = useRouterState({ select: (state) => state.location.pathname });
 
-	useEffect(() => setMenuOpen(false), [pathname]);
+	useEffect(() => {
+                setMenuOpen(false);
+                setSearchOpen(false);
+        }, [pathname]);
 	useEffect(() => {
 		if (!menuOpen) return;
 		const previous = document.body.style.overflow;
@@ -106,13 +209,15 @@ export function Header({ onCartOpen, cartCount }: HeaderProps) {
 						<SearchForm id="header-search" />
 					</div>
 					<div className="flex items-center gap-1 lg:ml-auto">
-						<Link
-							to="/search"
-							aria-label="Search"
-							className="flex size-10 items-center justify-center rounded-full text-cocoa transition hover:bg-beige/50 lg:hidden"
-						>
-							<SearchIcon width={21} height={21} />
-						</Link>
+						<button
+                                                        type="button"
+                                                        onClick={() => setSearchOpen((open) => !open)}
+                                                        aria-label={searchOpen ? "Close search" : "Open search"}
+                                                        aria-expanded={searchOpen}
+                                                        className="flex size-10 items-center justify-center rounded-full text-cocoa transition hover:bg-beige/50 lg:hidden"
+                                                >
+                                                        {searchOpen ? <CloseIcon width={21} height={21} /> : <SearchIcon width={21} height={21} />}
+                                                </button>
 						<button
 							type="button"
 							onClick={onCartOpen}
@@ -128,7 +233,12 @@ export function Header({ onCartOpen, cartCount }: HeaderProps) {
 						</button>
 					</div>
 				</div>
-				<nav aria-label="Main" className="hidden border-t border-beige/60 lg:block">
+				{searchOpen ? (
+                                    <div className="border-t border-beige/60 px-4 py-3 lg:hidden">
+                                            <SearchForm id="header-mobile-search" onDone={() => setSearchOpen(false)} />
+                                    </div>
+                            ) : null}
+                            <nav aria-label="Main" className="hidden border-t border-beige/60 lg:block">
 					<ul className="mx-auto flex max-w-7xl items-center justify-center gap-1 px-8">
 						{NAV_LINKS.map((link) => (
 							<li key={link.href}>
