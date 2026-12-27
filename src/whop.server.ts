@@ -326,6 +326,7 @@ export type CollectionItem = {
 	category: string | null;
 	subcategory: string | null;
 	labels: string[];
+	createdAt?: string;
 };
 
 function metadataText(
@@ -553,6 +554,7 @@ async function pricedStretch(
 					category: metadataText(product.metadata, "category"),
 					subcategory: metadataText(product.metadata, "subcategory"),
 					labels: productLabels(product),
+					createdAt: product.created_at,
 				};
 			}),
 	};

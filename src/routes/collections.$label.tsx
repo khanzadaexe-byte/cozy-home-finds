@@ -46,11 +46,69 @@ export const Route = createFileRoute("/collections/$label")({
 	component: CollectionPage,
 });
 
+
+type CollectionSort =
+        | "featured"
+        | "newest"
+        | "price-low"
+        | "price-high"
+        | "name-az"
+        | "name-za";
+
+function sortCollectionItems(items: CollectionItem[], sort: CollectionSort): CollectionItem[] {
+        if (sort === "featured") {
+                const groups = new Map<string, CollectionItem[]>();
+                for (const item of items) {
+                        const key = item.subcategory || item.category || "__other";
+                        const group = groups.get(key) ?? [];
+                        group.push(item);
+                        groups.set(key, group);
+                }
+                const mixed: CollectionItem[] = [];
+                let index = 0;
+                while (true) {
+                        let added = false;
+                        for (const group of groups.values()) {
+                                if (index < group.length) {
+                                        mixed.push(group[index]);
+                                        added = true;
+                                }
+                        }
+                        if (!added) break;
+                        index++;
+                }
+                return mixed;
+        }
+
+        const price = (label: string | null): number => {
+                if (!label) return Number.POSITIVE_INFINITY;
+                const match = label.replace(/,/g, "").match(/-?\d+(?:\.\d+)?/);
+                return match ? Number(match[0]) : Number.POSITIVE_INFINITY;
+        };
+
+        return [...items].sort((a, b) => {
+                if (sort === "newest") {
+                        return Date.parse(b.createdAt || "") - Date.parse(a.createdAt || "");
+                }
+                if (sort === "price-low" || sort === "price-high") {
+                        const ap = price(a.priceLabel);
+                        const bp = price(b.priceLabel);
+                        if (ap === bp) return 0;
+                        if (!Number.isFinite(ap)) return 1;
+                        if (!Number.isFinite(bp)) return -1;
+                        return sort === "price-low" ? ap - bp : bp - ap;
+                }
+                const names = a.title.localeCompare(b.title, undefined, { sensitivity: "base" });
+                return sort === "name-az" ? names : -names;
+        });
+}
+
 function CollectionPage() {
 	const first = Route.useLoaderData();
 	const search = Route.useSearch();
 	const { label } = Route.useParams();
 	const sub = typeof search.sub === "string" ? search.sub : null;
+        const [sortBy, setSortBy] = useState<CollectionSort>("featured");
 	const [pages, setPages] = useState<CollectionPages<CollectionItem> | null>(
 		null,
 	);
@@ -72,9 +130,10 @@ function CollectionPage() {
 	const heading = titleFor(label);
 	const category = categoryOf(label.toLowerCase());
 	const activeSub = category?.subcategories.find((entry) => entry.slug === sub) ?? null;
-	const visible = activeSub
-		? items.filter((item) => item.subcategory === activeSub.slug)
-		: items;
+	const filtered = activeSub
+                ? items.filter((item) => item.subcategory === activeSub.slug)
+                : items;
+        const visible = sortCollectionItems(filtered, sortBy);
 
 	return (
 		<div className="pb-16">
@@ -128,11 +187,29 @@ function CollectionPage() {
 			</section>
 
 			<section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-				{!failed && visible.length > 0 ? (
-					<p className="mb-5 text-sm text-cocoa/60">
-						{visible.length} {visible.length === 1 ? "product" : "products"}
-					</p>
-				) : null}
+				<div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                                {!failed && visible.length > 0 ? (
+                                        <p className="text-sm text-cocoa/60">
+                                                {visible.length} {visible.length === 1 ? "product" : "products"}
+                                        </p>
+                                ) : <span />}
+                                <label className="flex items-center gap-2 text-sm text-cocoa/70">
+                                        <span className="whitespace-nowrap">Sort by</span>
+                                        <select
+                                                value={sortBy}
+                                                onChange={(event) => setSortBy(event.target.value as CollectionSort)}
+                                                className="rounded-full border border-beige bg-white px-4 py-2 text-sm text-cocoa outline-none focus:border-blush-deep"
+                                                aria-label="Sort products"
+                                        >
+                                                <option value="featured">Featured</option>
+                                                <option value="newest">Newest</option>
+                                                <option value="price-low">Price: Low to High</option>
+                                                <option value="price-high">Price: High to Low</option>
+                                                <option value="name-az">Name: A to Z</option>
+                                                <option value="name-za">Name: Z to A</option>
+                                        </select>
+                                </label>
+                        </div>
 				{visible.length > 0 ? <ProductGrid items={visible} columns="wide" /> : null}
 				{!failed && !loading && visible.length === 0 ? (
 					<div className="rounded-[2rem] bg-white p-10 text-center shadow-soft ring-1 ring-beige/60">
