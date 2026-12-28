@@ -268,7 +268,7 @@ export function OrderSummary(props: {
 				) : null}
 				<div className="ck-total-row">
 					<span>Shipping</span>
-					<span>Included</span>
+					<span>Free</span>
 				</div>
 				{tax ? (
 					<div className="ck-total-row">

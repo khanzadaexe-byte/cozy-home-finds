@@ -3,7 +3,7 @@ import { fnv1a } from "./shared";
 // Fill in per store. The one place for these: the checkout, product pages and
 // the server all read them here.
 export const CHECKOUT_SETTINGS = {
-	shipCountries: ["US"],
+	shipCountries: ["AU","AT","BH","BE","CA","DK","FI","FR","DE","GR","HU","IE","IT","JP","KW","MX","NL","NZ","NO","PL","PT","QA","KR","ES","SE","CH","AE","GB","US"],
 	// Whop's API doesn't expose a seller's "require terms agreement" setting, so
 	// it is set here. A wallet sheet has no terms box, so product pages then show
 	// no wallet buttons.

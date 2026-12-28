@@ -54,6 +54,7 @@ import {
 	unreadIfForbidden,
 } from "./order.handlers";
 import {
+	buyerCountry,
 	buyerIp,
 	chargeQuoteApi,
 	handoverQuoteApi,
@@ -63,6 +64,9 @@ import {
 	sellerDocuments,
 	storeOrigins,
 } from "./order.server";
+
+export const loadBuyerCountry = createServerFn({ method: "GET" })
+	.handler(async () => buyerCountry());
 
 const sellerReads = createKeptDocuments();
 

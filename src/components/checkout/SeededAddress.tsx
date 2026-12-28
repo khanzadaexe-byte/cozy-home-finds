@@ -8,12 +8,17 @@ export function SeededAddress(props: {
 	mode: "billing" | "shipping";
 	seed: AddressValue | null;
 	allowedCountries?: string[];
+	defaultCountry?: string;
 	onChange: (value: AddressValue) => void;
 	onError: (message: string) => void;
 	onReady?: () => void;
 }) {
 	const [defaultValues] = useState(() =>
-		props.seed ? { address: props.seed.address } : undefined,
+		props.seed
+			? { address: props.seed.address }
+			: props.defaultCountry
+				? { address: { country: props.defaultCountry } }
+				: undefined,
 	);
 	return (
 		<AddressElement

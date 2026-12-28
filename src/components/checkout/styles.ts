@@ -76,7 +76,9 @@ ${WALLET_BUTTON_STYLES}
 .ck-billing-toggle input { flex: 0 0 auto; margin: 0; }
 .ck-billing-fields { padding-top: 14px; }
 .ck-phone { display: grid; gap: 6px; margin-top: 14px; font-size: 14px; color: #111111; }
-.ck-phone-hint { font-size: 12px; color: #707070; }
+.ck-phone-row { display: flex; gap: 8px; width: 100%; }
+.ck-phone-country { flex: 0 0 155px; width: 155px; padding: 0 8px; }
+.ck-phone-number { flex: 1 1 auto; min-width: 0; }
 .ck-billing-reveal { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 120ms ease-out, opacity 100ms ease-out 20ms; }
 .ck-billing-reveal > .ck-billing-fields { min-height: 0; overflow: hidden; }
 .ck-billing-reveal:not(.is-loading) { grid-template-rows: 1fr; opacity: 1; }

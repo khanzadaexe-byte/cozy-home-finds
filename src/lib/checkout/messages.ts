@@ -377,7 +377,7 @@ export function taxRow(
 	quote: Quote | null,
 ): { label: string; figure: string } | null {
 	if (!quote) return { label: "Tax", figure: "Calculated from your address" };
-	if (quote.taxStatus === "not_applicable") return null;
+	if (quote.taxStatus === "not_applicable") return { label: "Tax", figure: "No taxes" };
 	// Before an address, tax not worked out yet is the normal state: only an
 	// address quote missing it says so.
 	if (quote.taxStatus === "unavailable") {
@@ -386,7 +386,11 @@ export function taxRow(
 			: { label: "Tax", figure: "Not available yet" };
 	}
 	// The wallet sheet leaves a $0 tax out too.
-	if (quote.tax === 0) return null;
+	if (quote.tax === 0) {
+		return quote.estimated
+			? { label: "Tax", figure: "Calculated from your address" }
+			: { label: "Tax", figure: "No taxes" };
+	}
 	const label = quote.estimated ? "Estimated tax" : "Tax";
 	return {
 		label: quote.taxBehavior === "inclusive" ? `${label} (included)` : label,

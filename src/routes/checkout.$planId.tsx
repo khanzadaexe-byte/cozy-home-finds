@@ -22,6 +22,7 @@ import { BusyRegion } from "../components/checkout/BusyRegion";
 import { OrderMarkNote } from "../components/checkout/OrderMarkNote";
 import { BillingAddress } from "../components/checkout/BillingAddress";
 import { SeededAddress } from "../components/checkout/SeededAddress";
+import { COUNTRIES } from "../lib/checkout/countries";
 import { checkoutStyles } from "../components/checkout/styles";
 import { TermsAgreement } from "../components/checkout/TermsAgreement";
 import {
@@ -78,7 +79,7 @@ import {
 	taxFailed,
 	withCartImages,
 } from "../lib/checkout/order";
-import { loadOrder } from "../lib/checkout/order.functions";
+import { loadBuyerCountry, loadOrder } from "../lib/checkout/order.functions";
 import { trackCheckoutStart } from "../lib/checkout/pixel";
 import { payWaitsOnQuote } from "../lib/checkout/quote-requests";
 import {
@@ -130,6 +131,15 @@ const STORE = {
 const STYLES = checkoutStyles(STORE);
 const SHIP_COUNTRIES = shipCountries();
 
+const PHONE_DIAL_CODES: Record<string, string> = {
+	NZ: "64", US: "1", GB: "44", DE: "49", JP: "81",
+	KR: "82", FR: "33", CA: "1", ES: "34", AU: "61",
+	AT: "43", MX: "52", CH: "41", NO: "47", DK: "45",
+	SE: "46", PL: "48", NL: "31", AE: "971", QA: "974",
+	KW: "965", BH: "973", IT: "39", PT: "351", GR: "30",
+	BE: "32", FI: "358", IE: "353", HU: "36",
+};
+
 export const Route = createFileRoute("/checkout/$planId")({
 	staticData: page("pg_dcdd30181d76"),
 	component: CheckoutPage,
@@ -142,15 +152,22 @@ export const Route = createFileRoute("/checkout/$planId")({
 		items: search.items,
 	}),
 	loader: async ({ params, deps }) => {
+		const detectedCountry = await loadBuyerCountry();
 		const link = checkoutLink(params.planId, deps);
-		if (!link) return { refused: ITEM_UNAVAILABLE };
-		return loadOrder({
+		if (!link) {
+			return {
+				orderResult: { refused: ITEM_UNAVAILABLE },
+				detectedCountry,
+			};
+		}
+		const orderResult = await loadOrder({
 			data: {
 				...link,
 				withTerms: CHECKOUT_SETTINGS.requireTermsAgreement,
 				settings: settingsFingerprint(),
 			},
 		});
+		return { orderResult, detectedCountry };
 	},
 	// Its order reads every line's variant and the seller's documents from
 	// Whop: too much to spend on a hover over the cart's Checkout link. The
@@ -413,7 +430,10 @@ function CheckoutPage() {
 	const quantity = linkQuantity(search.quantity);
 	const items = typeof search.items === "string" ? search.items : "";
 	const linkCode = linkInputsOf(search).promoCode ?? "";
-	const loaded = Route.useLoaderData();
+	const loadedData = Route.useLoaderData();
+	const loaded = loadedData.orderResult;
+	const detectedCountry = (loadedData.detectedCountry ?? "").toUpperCase();
+	const defaultCountry = SHIP_COUNTRIES.includes(detectedCountry) ? detectedCountry : "US";
 	const order = loaded && !("refused" in loaded) ? loaded : null;
 
 	const [elements, setElements] = useState<Promise<WhopConstructor> | null>(
@@ -497,6 +517,7 @@ function CheckoutPage() {
 					setElementsFailure(null);
 					failure?.retry();
 				}}
+				defaultCountry={defaultCountry}
 				buyer={{
 					email,
 					setEmail,
@@ -519,6 +540,7 @@ function Checkout(props: {
 	elementsFailed: boolean;
 	onRetryElements: () => void;
 	buyer: BuyerEntry;
+	defaultCountry: string;
 }) {
 	const { order, buyer } = props;
 	const paymentsRef = useRef<{ handle: PaymentsHandle | null }>(null);
@@ -534,14 +556,14 @@ function Checkout(props: {
 	const [error, setError] = useState<PageError | null>(null);
 	const [paymentComplete, setPaymentComplete] = useState(false);
 		const [phoneDraft, setPhoneDraft] = useState("");
-	const phoneDigits = Array.from(phoneDraft).filter(char => char >= "0" && char <= "9").join("");
-const phone = billingPhone(
-    phoneDigits.length === 10
-        ? "+1" + phoneDigits
-        : phoneDigits.length === 11 && phoneDigits.startsWith("1")
-            ? "+" + phoneDigits
-            : "",
-);
+	const [phoneCountry, setPhoneCountry] = useState(props.defaultCountry);
+	const phoneDigits = Array.from(phoneDraft)
+		.filter((char) => char >= "0" && char <= "9")
+		.join("");
+	const phoneDialCode = PHONE_DIAL_CODES[phoneCountry] ?? "1";
+	const phone = billingPhone(
+		phoneDigits ? "+" + phoneDialCode + phoneDigits : "",
+	);
 	const [summaryOpen, setSummaryOpen] = useState(false);
 	const [termsAccepted, setTermsAccepted] = useState(false);
 
@@ -554,6 +576,12 @@ const phone = billingPhone(
 
 	const emailValue = buyer.email;
 	const shippingValue = buyer.shipping;
+	const shippingCountry = shippingValue?.address.country?.toUpperCase();
+	useEffect(() => {
+		if (shippingCountry && SHIP_COUNTRIES.includes(shippingCountry)) {
+			setPhoneCountry(shippingCountry);
+		}
+	}, [shippingCountry]);
 	const billingValue = buyer.billing;
 	const billingSameAsShipping = buyer.billingSameAsShipping;
 
@@ -868,21 +896,32 @@ const phone = billingPhone(
 										onError={showPanelError}
 									/>
 									<label className="ck-phone">
-										Phone number *
-										<input
-											className="ck-input"
-											type="tel"
-											inputMode="numeric"
-											autoComplete="tel-national"
-											required
-											placeholder="(415) 555-2671"
-											value={phoneDraft}
-											onChange={(event) => setPhoneDraft(event.target.value)}
-										/>
-										<span className="ck-phone-hint">
-											Enter your 10-digit US number. Country code +1 is added automatically.
-										</span>
-									</label>
+	Phone number *
+	<div className="ck-phone-row">
+		<select
+			className="ck-input ck-phone-country"
+			aria-label="Phone country calling code"
+			value={phoneCountry}
+			onChange={(event) => setPhoneCountry(event.target.value)}
+		>
+			{COUNTRIES.filter((country) => SHIP_COUNTRIES.includes(country.code)).map((country) => (
+				<option key={country.code} value={country.code}>
+					{country.name} (+{PHONE_DIAL_CODES[country.code]})
+				</option>
+			))}
+		</select>
+		<input
+			className="ck-input ck-phone-number"
+			type="tel"
+			inputMode="numeric"
+			autoComplete="tel-national"
+			required
+			placeholder="Phone number"
+			value={phoneDraft}
+			onChange={(event) => setPhoneDraft(event.target.value)}
+		/>
+	</div>
+</label>
 								</div>
 
 								<div className="ck-section">
@@ -891,6 +930,7 @@ const phone = billingPhone(
 										mode="shipping"
 										seed={shippingValue}
 										allowedCountries={SHIP_COUNTRIES}
+										defaultCountry={props.defaultCountry}
 										onChange={buyer.setShipping}
 										onError={(message) => showPanelError({ message })}
 									/>
