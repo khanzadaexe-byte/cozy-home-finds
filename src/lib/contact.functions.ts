@@ -7,7 +7,7 @@ type ContactInput = {
 };
 
 export const sendContactMessage = createServerFn({ method: "POST" })
-  .validator((input: ContactInput): unknown => input)
+  .validator((input: ContactInput) => input)
   .handler(async ({ data }) => {
     const name = typeof data.name === "string" ? data.name.trim() : "";
     const email = typeof data.email === "string" ? data.email.trim() : "";
