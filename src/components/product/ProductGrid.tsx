@@ -5,9 +5,11 @@ import { ProductCard } from "./ProductCard";
 export function ProductGrid({
 	items,
 	columns = "default",
+showOrderButton = true,
 }: {
 	items: CollectionItem[];
 	columns?: "default" | "wide";
+showOrderButton?: boolean;
 }) {
 	return (
 		<div

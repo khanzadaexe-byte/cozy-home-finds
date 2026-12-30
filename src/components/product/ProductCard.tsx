@@ -8,6 +8,7 @@ type ProductCardProps = {
 	struckLabel?: string;
 	labels?: string[];
 	subtitle?: string | null;
+showOrderButton?: boolean;
 };
 
 function badgeFor(labels: string[] | undefined, onSale: boolean) {
@@ -27,6 +28,7 @@ export function ProductCard({
 	struckLabel,
 	labels,
 	subtitle,
+showOrderButton = true,
 }: ProductCardProps) {
 	const badge = badgeFor(labels, Boolean(struckLabel));
 	return (
