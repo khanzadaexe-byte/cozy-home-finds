@@ -25,6 +25,7 @@ export function ProductGrid({
 					struckLabel={item.struckLabel ?? undefined}
 					labels={item.labels}
 					subtitle={subcategoryLabel(item.subcategory)}
+                                        showOrderButton={showOrderButton}
 				/>
 			))}
 		</div>

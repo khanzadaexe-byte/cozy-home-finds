@@ -75,9 +75,11 @@ export function ProductCard({
 						) : null}
 					</p>
 				) : null}
-				<span className="mt-2 inline-flex w-full items-center justify-center rounded-full border border-cocoa/20 py-2.5 text-xs font-semibold tracking-[0.14em] text-cocoa uppercase transition group-hover:border-cocoa group-hover:bg-cocoa group-hover:text-cream">
-					ORDER NOW
-				</span>
+                                            {showOrderButton ? (
+                                                <span className="mt-2 inline-flex w-full items-center justify-center rounded-full border border-cocoa/20 py-2.5 text-xs font-semibold tracking-[0.14em] text-cocoa uppercase transition group-hover:border-cocoa group-hover:bg-cocoa group-hover:text-cream">
+                                                    ORDER NOW
+                                                </span>
+                                            ) : null}
 			</div>
 		</Link>
 	);

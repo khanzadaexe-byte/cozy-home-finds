@@ -210,7 +210,7 @@ function CollectionPage() {
                                         </select>
                                 </label>
                         </div>
-				{visible.length > 0 ? <ProductGrid items={visible} columns="wide" /> : null}
+				{visible.length > 0 ? <ProductGrid items={visible} columns="wide" showOrderButton={false} /> : null}
 				{!failed && !loading && visible.length === 0 ? (
 					<div className="rounded-[2rem] bg-white p-10 text-center shadow-soft ring-1 ring-beige/60">
 						<p className="font-display text-2xl text-cocoa">New finds are on the way</p>
