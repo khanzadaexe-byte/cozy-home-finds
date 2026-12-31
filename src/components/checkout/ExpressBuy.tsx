@@ -47,8 +47,8 @@ import { WalletButtons, WalletSaveConsent } from "./WalletButtons";
 
 const EXPRESS_BUY_STYLES = `
 .ck-express-buy { margin-top: 12px; }
-.ck-wallet-row { display: flex; flex-direction: row; gap: 8px; width: 100%; height: 48px; }
-.ck-wallet-row > button { flex: 1 1 0; width: 0; min-width: 0; height: 48px; margin-top: 0; }
+.ck-wallet-row { display: flex; gap: 8px; height: 48px; }
+.ck-wallet-row > button { flex: 1 1 0; min-width: 0; margin-top: 0; }
 .ck-express-buy-note { margin: 8px 0 0; font-size: 13px; color: #707070; }
 .ck-express-buy-error { margin: 8px 0 0; font-size: 13px; color: #b3261e; }
 `;
