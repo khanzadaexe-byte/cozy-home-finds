@@ -117,10 +117,29 @@ type ProbeResult = { ready: WalletFlags; button: WalletButtonArt | null };
 export type Probed = ProbeResult & { key: string; setup: string };
 
 const NO_WALLET_READY: WalletFlags = {
-	applePay: false,
-	googlePay: false,
-	payPal: false,
+    applePay: false,
+    googlePay: false,
+    payPal: false,
 };
+
+// Show only the preferred wallet for the buyer's device.
+// Actual availability is still determined by Whop Elements.
+function preferredWallet(ready: WalletFlags): WalletFlags {
+    if (typeof navigator === "undefined") return ready;
+
+    const ua = navigator.userAgent;
+    const platform = navigator.platform ?? "";
+    const appleDevice =
+        /iPhone|iPad|iPod|Macintosh|Mac OS/i.test(ua) ||
+        /iPhone|iPad|iPod|Mac/i.test(platform) ||
+        (platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+    return {
+        applePay: appleDevice && ready.applePay,
+        googlePay: !appleDevice && ready.googlePay,
+        payPal: ready.payPal,
+    };
+}
 
 // The published resource has no `dispose()` yet; one that does is released
 // through it, after its listeners.
@@ -526,7 +545,7 @@ export function useWalletSheet(props: WalletSheetProps) {
 	}
 
 	return {
-		walletShown: probed?.ready ?? NO_WALLET_READY,
+		walletShown: preferredWallet(probed?.ready ?? NO_WALLET_READY),
 		payPalButton: probed?.button ?? null,
 		walletPrimed: openable,
 		onWalletPay,
