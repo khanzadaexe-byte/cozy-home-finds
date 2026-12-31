@@ -40,9 +40,8 @@ export function checkoutStyles(store: {
 .ck-heading { margin: 0 0 14px; font-size: 20px; font-weight: 600; color: #000000; }
 .ck-express { display: none; }
 .ck-express-on { display: block; }
-.ck-checkout-wallets { display: flex; gap: 10px; }
-.ck-checkout-wallets > button { flex: 1 1 0; min-width: 0; margin-top: 0; }
-@media (max-width: 480px) { .ck-checkout-wallets { flex-direction: column; } .ck-checkout-wallets > button { flex: none; } }
+.ck-checkout-wallets { display: flex; flex-direction: row; gap: 10px; width: 100%; }
+.ck-checkout-wallets > button { flex: 1 1 0; width: 0; min-width: 0; height: 48px; margin-top: 0; }
 ${WALLET_BUTTON_STYLES}
 .ck-or { display: flex; align-items: center; gap: 12px; margin: 14px 0 0; font-size: 13px; color: #6b7177; }
 .ck-or::before, .ck-or::after { content: ""; flex: 1; height: 1px; background: #dedede; }
