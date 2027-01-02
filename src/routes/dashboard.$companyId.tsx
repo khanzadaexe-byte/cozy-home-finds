@@ -4,6 +4,7 @@ import {
   loadPendingReviews,
   moderateReview,
 } from "../lib/admin-reviews.functions";
+import { checkOwnerSession, logoutOwner } from "../lib/owner-login.functions";
 
 type ReviewMedia = {
   id: string;
@@ -46,8 +47,22 @@ function AdminDashboard() {
   }
 
   useEffect(() => {
-    void refreshReviews();
-  }, []);
+    let active = true;
+    void (async () => {
+      try {
+        const status = await checkOwnerSession();
+        if (!active) return;
+        if (!status.authenticated) {
+          window.location.replace(`/admin-login/${encodeURIComponent(companyId)}`);
+          return;
+        }
+        await refreshReviews();
+      } catch {
+        if (active) window.location.replace(`/admin-login/${encodeURIComponent(companyId)}`);
+      }
+    })();
+    return () => { active = false; };
+  }, [companyId]);
 
   async function handleModeration(
     reviewId: string,
@@ -71,6 +86,11 @@ function AdminDashboard() {
     }
   }
 
+  async function handleLogout() {
+    await logoutOwner();
+    window.location.href = `/admin-login/${encodeURIComponent(companyId)}`;
+  }
+
   return (
     <main className="min-h-screen bg-gray-50 px-4 py-8 text-gray-900">
       <div className="mx-auto max-w-4xl">
@@ -88,6 +108,12 @@ function AdminDashboard() {
           >
             Pinterest Studio
           </a>
+          <button
+            onClick={() => void handleLogout()}
+            className="rounded-lg border border-red-200 bg-white px-4 py-2 text-sm font-medium text-red-700"
+          >
+            Logout
+          </button>
           <button
             onClick={() => void refreshReviews()}
             disabled={loading}

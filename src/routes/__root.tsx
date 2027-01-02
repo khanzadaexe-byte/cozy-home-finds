@@ -60,6 +60,7 @@ function RootLayout() {
 	const focused =
 		pathname.startsWith("/checkout") ||
             pathname.startsWith("/dashboard") ||
+            pathname.startsWith("/admin-login") ||
 		pathname.startsWith(ORDER_COMPLETE_PATH);
 
 	if (focused) return <Outlet />;

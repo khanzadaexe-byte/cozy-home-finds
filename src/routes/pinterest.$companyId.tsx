@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { scanPinterestProducts } from "../lib/pinterest.functions";
+import { checkOwnerSession, logoutOwner } from "../lib/owner-login.functions";
 
 export const Route = createFileRoute("/pinterest/$companyId")({
   component: PinterestStudio,
@@ -98,6 +99,35 @@ function PinterestStudio() {
   const [scannedAt, setScannedAt] = useState("");
 
   useEffect(() => {
+    let active = true;
+
+    void checkOwnerSession()
+      .then((status) => {
+        if (active && !status.authenticated) {
+          window.location.replace(
+            `/admin-login/${encodeURIComponent(companyId)}`,
+          );
+        }
+      })
+      .catch(() => {
+        if (active) {
+          window.location.replace(
+            `/admin-login/${encodeURIComponent(companyId)}`,
+          );
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [companyId]);
+
+  async function handleLogout() {
+    await logoutOwner();
+    window.location.href = `/admin-login/${encodeURIComponent(companyId)}`;
+  }
+
+  useEffect(() => {
     try {
       const saved = window.localStorage.getItem(STORAGE_KEY);
       if (saved) {
@@ -163,12 +193,21 @@ function PinterestStudio() {
   return (
     <main className="min-h-screen bg-[#FFF9EF] px-4 py-8 text-[#49352D]">
       <div className="mx-auto max-w-5xl">
-        <a
-          href={`/dashboard/${encodeURIComponent(companyId)}`}
-          className="text-sm font-medium text-[#966A70] underline"
-        >
-          ← Back to Reviews Dashboard
-        </a>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <a
+            href={`/dashboard/${encodeURIComponent(companyId)}`}
+            className="text-sm font-medium text-[#966A70] underline"
+          >
+            ← Back to Reviews Dashboard
+          </a>
+          <button
+            type="button"
+            onClick={() => void handleLogout()}
+            className="rounded-lg border border-[#EBDDD2] bg-white px-4 py-2 text-sm font-medium text-[#966A70]"
+          >
+            Logout
+          </button>
+        </div>
 
         <header className="mt-6 rounded-2xl border border-[#EBDDD2] bg-white p-6 shadow-sm">
           <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#B47D83]">
