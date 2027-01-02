@@ -15,3 +15,18 @@ todos.json
 # Local checkout backups
 *.backup
 *.backup*
+
+# Local backups and temporary files
+.owner-auth-backup/
+dist-backup*/
+dist-before-*/
+dist-mixed-backup*/
+
+# Environment secrets
+.env.*
+!.env.example
+
+# Pinterest Worker local secrets
+pinterest-worker/.dev.vars
+
+pinterest-worker/.internal-secret

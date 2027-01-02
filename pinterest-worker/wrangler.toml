@@ -1,0 +1,17 @@
+name = "cozy-home-pinterest-automation"
+account_id = "722eaf622a685fc686ba7b79e1d74106"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cozy-pinterest-db"
+database_id = "27783b79-9153-4216-bea0-e2036decd6e7"
+migrations_dir = "migrations"
+
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "cozy-home-pinterest-media"

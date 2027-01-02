@@ -1,0 +1,13 @@
+{
+  "name": "cozy-home-finds-pinterest-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy --config wrangler.toml",
+    "db:apply": "wrangler d1 migrations apply cozy-pinterest-db --remote --config wrangler.toml",
+    "db:local": "wrangler d1 migrations apply cozy-pinterest-db --local --config wrangler.toml"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
