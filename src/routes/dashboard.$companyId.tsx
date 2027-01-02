@@ -25,6 +25,7 @@ export const Route = createFileRoute("/dashboard/$companyId")({
 });
 
 function AdminDashboard() {
+  const { companyId } = Route.useParams();
   const [reviews, setReviews] = useState<AdminReview[]>([]);
   const [loading, setLoading] = useState(true);
   const [busyId, setBusyId] = useState("");
@@ -81,6 +82,12 @@ function AdminDashboard() {
             </p>
           </div>
 
+          <a
+            href={`/pinterest/${encodeURIComponent(companyId)}`}
+            className="rounded-lg bg-[#A96F78] px-4 py-2 text-sm font-semibold text-white"
+          >
+            Pinterest Studio
+          </a>
           <button
             onClick={() => void refreshReviews()}
             disabled={loading}
